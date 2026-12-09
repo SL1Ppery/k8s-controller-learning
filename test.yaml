@@ -1,0 +1,57 @@
+# 注意：labels 必须写在 metadata 下面。
+# 写在顶层会被静默丢弃，上一个项目就是在这里踩的坑。
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx
+  namespace: default
+  labels:
+    app: nginx
+status:
+  phase: Running
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: mysql
+  namespace: default
+  labels:
+    app: mysql
+status:
+  phase: Running
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ruoyi
+  namespace: ruoyi
+spec:
+  replicas: 3
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ruoyi
+  namespace: prod
+spec:
+  replicas: 1
+
+---
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: nginx-replicaset
+  namespace: default
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
